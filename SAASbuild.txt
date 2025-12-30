@@ -1,0 +1,124 @@
+Este documento consolida todos os tutoriais e guias detalhados fornecidos durante nossa conversa, organizados em um fluxo de trabalho estruturado para a construção de um aplicativo web/SaaS de alto nível com o Cursor IDE.
+
+---
+
+# **Guia Completo de Desenvolvimento High-End com Cursor IDE**
+
+Este guia adota a metodologia *Agent-First* e de *Governança de Agentes*, crucial para garantir que o código gerado pela IA atinja os mais altos padrões de design (UI/UX Nível Apple), performance (Core Web Vitals) e estabilidade.
+
+## **Fase 1: Arquitetura de Contexto e Governança (O Cérebro do Projeto)**
+
+O objetivo é transformar a IA em um co-arquiteto, fornecendo clareza, regras estritas e memória persistente para evitar código genérico (*AI slop*).
+
+### 1. Definição da Pilha Tecnológica e Criação do PRD
+
+A pilha ideal geralmente é **Next.js/React com Tailwind CSS** (para UI/UX e escalabilidade) e um Backend-as-a-Service (BaaS) como **Supabase** (para Auth e DB).
+
+| Passo | Ação | Prompt(s) Chave e Contexto |
+| :--- | :--- | :--- |
+| **1.1 Geração do PRD** | Defina o propósito e as funcionalidades. O **PRD (Product Requirements Document)** serve como a Fonte de Verdade (`Source of Truth`) do projeto. | **Prompt para PRD (Usando o Composer ou LLM Externo):** "Estou construindo um MVP SaaS. Gere um Documento de Requisitos de Produto (PRD) detalhado em Markdown, incluindo Objetivos de Negócio, Histórias de Usuário (User Stories) e Requisitos Não Funcionais (ex: Deve ser totalmente responsivo, deve carregar rápido). Inclua um esquema de banco de dados (SQL DDL) para [Seu BaaS] que suporte as funcionalidades." |
+| **1.2 Definição da Estrutura** | Peça ao agente para criar um plano de desenvolvimento em **Fatias Verticais** (do DB ao UI) e a estrutura de pastas ideal. | **Prompt:** "Com base neste PRD, crie um plano de desenvolvimento acionável, passo a passo, utilizando a abordagem de Fatias Verticais Modificadas (Vertical Slice), focando na implementação incremental e aumentando a complexidade." |
+
+### 2. Injeção de Design e Regras Persistentes
+
+Para um design único, o Agente precisa ter acesso a um **Design System JSON** e a **Mandatos de Qualidade** que nunca podem ser esquecidos.
+
+| Arquivo | Propósito | Conteúdo Chave e Prompts |
+| :--- | :--- | :--- |
+| **`design.json`** | **Fonte da Verdade Estilística.** Captura cores, tipografia, espaçamento e princípios de design (ex: superfícies arredondadas, contraste) a partir de inspirações visuais. | **Prompt para Geração:** "Analyze a fundo a imagem de interface anexada para gerar um arquivo **design.json** que descreva estilos, cores e princípios de design (ex: *Soft round surfaces, airy spacing, low contrast*). O Cursor deve replicar este estilo estritamente." |
+| **`.cursor/rules/AGENTS.md`** | **Memória e Mandatos Persistentes.** Define a persona do Agente e regras inegociáveis. | **MANDATO PRINCIPAL:** O Agente DEVE buscar o *CORE Memory* (contexto do projeto e `@design.json`) antes de responder a qualquer requisição. **Regras de Qualidade:** Conformidade WCAG 2.2 Nível AA é P0. LCP DEVE ser < 2.5s e CLS DEVE ser < 0.1. |
+| **`.cursor/rules/tech_stack.mdc`** | **Convenções de Código.** Garante que o código seja consistente com a stack. | "Utilize **TypeScript** para todo novo código. Utilize **Tailwind CSS** para estilização; não use estilos CSS *inline*. Todos os componentes React devem ser **funcionais** e usar hooks." |
+
+## **Fase 2: Execução com Cursor Composer e Otimização**
+
+Utilize o **Cursor Composer (`Ctrl + I` / `Cmd + I`)** para orquestrar a construção, forçando o Agente a consultar o contexto e aplicar a lógica correta passo a passo.
+
+### 3. Utilização do Cursor Composer (Construção Iterativa)
+
+O Composer é a interface onde você insere tarefas em linguagem natural e marca os arquivos de contexto (`@`) para que a IA os utilize.
+
+*   **Comando de Abertura:** `Ctrl + I` ou `Cmd + I` (no Mac).
+*   **Contextualização:** Use o símbolo `@` para anexar arquivos como `@design.json`, `@docs/PRD.md` ou `@AGENTS.md` a qualquer prompt.
+*   **Modo Plano (Plan Mode):** Para tarefas complexas, utilize o *Plan Mode*. Ele força a IA a decompor a tarefa em um plano estruturado de Markdown antes de escrever o código, o que melhora a qualidade da saída.
+
+**Prompt (Exemplo de Início de Build):**
+> "Construa a estrutura front-end neste ambiente Next.js. Implemente a Navigation Bar e a Hero Section. Siga estritamente as diretrizes de estilo em `@design.json` e os mandatos de acessibilidade em `@AGENTS.md`."
+
+### 4. Otimização de Performance (Core Web Vitals)
+
+A otimização deve ser tratada como um requisito de engenharia. Os prompts devem ser cirúrgicos para melhorar a fluidez sem alterar a interface.
+
+| Métrica CWV | Ação do Agente | Prompt(s) de Otimização Específicos |
+| :--- | :--- | :--- |
+| **CLS (Layout Shift)** | Prevenção de elementos "saltitantes" durante o carregamento. | "Revise todos os componentes da interface. **PROÍBA** o carregamento de qualquer mídia (imagens, vídeos, embeds) sem a especificação explícita dos atributos `width` e `height` para evitar deslocamento de layout (CLS)." |
+| **LCP (Carregamento)** | Priorização de recursos críticos e carregamento mais rápido do conteúdo principal. | "Execute uma auditoria de performance. Aplique **lazy loading** a todas as imagens e vídeos *below-the-fold* (fora da visualização inicial). Otimize *code-splitting* para atingir LCP abaixo de 2.5 segundos." |
+| **INP (Interatividade)** | Redução do tempo de bloqueio do *main thread* (melhor fluidez). | "Aplique técnicas de *code-splitting*, minificação e compressão para reduzir o tamanho total e o tempo de bloqueio do JavaScript e CSS, visando um Interaction To Next Paint (INP) inferior a 200 milissegundos." |
+
+### 5. Refinamento de UI/UX com Stage Wise
+
+Para fazer ajustes de pixel e garantir o design *high-end*, o Stage Wise permite edições cirúrgicas.
+
+*   **Instalação/Conexão:** O Stage Wise é uma extensão do Cursor. Você o instala na aba de extensões do IDE. Para ativá-lo em um projeto, use a **Paleta de Comandos** (`Command + Shift + P`), digite `stage wise` e inicie o componente. A IA **modifica seu código** para configurar a barra interativa.
+*   **Uso (Ajuste Cirúrgico):**
+    1. **Selecione o Elemento:** Use a barra interativa na visualização do navegador para selecionar o elemento exato que precisa de ajuste (ex: um botão de CTA).
+    2. **Descreva a Mudança:** O Composer receberá o contexto da localização exata do elemento.
+    **Prompt Cirúrgico:** "(Após selecionar o botão 'Sign In'): Adicione uma animação de *hover* sutil ao botão e garanta que o espaçamento (**48x48 pixels**) seja adequado para dispositivos móveis, conforme o WCAG 2.5.5, **sem alterar a lógica**.".
+
+### 6. Automação de Qualidade (*Hooks*)
+
+A IA deve formatar e verificar seu próprio código imediatamente após a geração, garantindo a estratégia de "zero elementos quebrados".
+
+*   **Configuração:** Edite o arquivo `.cursor/hooks.json` para definir o *hook* **`afterFileEdit`**.
+*   **Ação:** Este *hook* deve rodar ferramentas de formatação e *linting* (como Prettier e ESLint/Biome) automaticamente após o Agente modificar um arquivo.
+
+**Conteúdo do Hook (`.cursor/hooks.json` - Exemplo):**
+```json
+{
+   "version": 1,
+   "hooks": {
+       "afterFileEdit": [
+           { "command": "bun run hooks/after-file-edit.ts" }
+       ]
+   }
+}
+```
+*   O script referenciado (ex: `after-file-edit.ts`) executa o linter/formatador no arquivo modificado, garantindo que o código final esteja limpo e adira aos padrões da indústria.
+
+## **Fase 3: Fluxos de Trabalho Avançados e Finalização**
+
+Utilize técnicas profissionais de desenvolvimento e IA para acelerar a iteração e garantir a robustez.
+
+### 7. Trabalhando em Paralelo (Git Worktrees)
+
+Use Worktrees para executar múltiplos Agentes do Cursor em tarefas isoladas e simultâneas, acelerando o desenvolvimento e a experimentação.
+
+| Ação | Comando CLI (Exemplo) | Propósito |
+| :--- | :--- | :--- |
+| **Criar Worktree** | `git worktree add -b feature-A ../wt-feature-A main` | Cria um diretório de trabalho leve e isolado (`../wt-feature-A`) ligado ao mesmo repositório, mas no *branch* `feature-A`. |
+| **Lançar Agentes Paralelos** | Abrir instâncias separadas do Cursor IDE em cada diretório de Worktree (ex: `cursor ../wt-feature-A`). | Permite que o Agente trabalhe em refatorações complexas (ex: animações 3D) em um ambiente isolado sem bloquear seu *branch* principal. |
+| **Best-of-N (Variações)** | Submeta um *prompt* complexo no Composer (ex: "Crie 3 variações de design para o Dashboard, usando estilos Glassmorphic"). | O Cursor gera automaticamente Worktrees isolados, permitindo que você compare e aplique a melhor solução. |
+| **Fusão e Limpeza** | `git merge feature-A` e `git worktree remove ../wt-feature-A` | Integra a solução testada e validada de volta ao *branch* principal e remove o ambiente temporário. |
+
+### 8. Integração de Dashboards e Lógica de Backend
+
+Para *dashboards* e lógica funcional complexa (como a calculadora ou integração Stripe), use um fluxo guiado.
+
+*   **Dashboards Funcionais:**
+    *   **Referência:** Use componentes especializados (como Flowbase Zen UI para Webflow ou Shadcn UI/Mermaid.js para React) e injete no contexto.
+    *   **Prompt (Geração de Gráfico/Visualização):** "Gere o código de diagrama **Mermaid** para o 'Fluxo de Aquisição de Clientes' conforme descrito em `@docs/PRD.md`.".
+*   **Lógica de Backend (Ex: Stripe):** Decomponha a lógica em passos de DB-Função-UI e utilize BaaS.
+    *   **Prompt (Feature Pagamento):** "Crie a função de backend (Supabase/Firebase) que lida com o pagamento Stripe. Inclua a funcionalidade `capture method manual` no Stripe para colocar o pagamento em espera até a confirmação, conforme a documentação fornecida.".
+
+### 9. Acessibilidade e Geração de Testes (Finalização)
+
+Antes do *commit* final, garanta a conformidade total com o WCAG e a robustez do código.
+
+*   **Auditoria WCAG:** Force o Agente a usar o verificador interno do Cursor.
+
+**Prompt (Validação de Acessibilidade):**
+> "@browser Check color contrast ratios, verify semantic HTML and ARIA labels, test keyboard navigation. Corrija imediatamente quaisquer falhas WCAG 2.2 Nível AA antes de finalizar.".
+
+*   **Geração de Testes:** Utilize a estratégia de TDD (Test-Driven Development) com a IA para funcionalidades críticas.
+
+**Prompt (Testes):**
+> "Escreva testes Jest para a função `handlePaymentValidation()`. Em seguida, execute os testes e atualize a função até que todos os testes passem, garantindo a robustez do código.".
